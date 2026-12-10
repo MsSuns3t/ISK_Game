@@ -31,11 +31,13 @@ De `explanation`-tekst wordt getoond voordat een level begint. Schrijf daar in
 korte zinnen wat je gaat leren en hoe je de som maakt.
 
 Elke vraag heeft een verhaal, een som en een goed antwoord. Bij fruit kun je ook
-een plaatje kiezen: `apple`, `banana` of `orange`. De plaatjes staan in
+een plaatje kiezen: `apple`, `banana`, `orange` of `pear`. De plaatjes staan in
 `assets/images/fruitbowl`. Na twee foute antwoorden krijgt de speler vier keuzes.
 
 Een level opent als het level ervoor af is. De volgende kaart opent als alle
-levels van de vorige kaart af zijn. De voortgang wordt in de browser bewaard.
+levels van de vorige kaart af zijn. Het vierde level op elke kaart is een examen.
+Dan speelt een geluid en stelt een manager de vragen. De voortgang wordt in de
+browser bewaard.
 
 ## Schermen
 Elk scherm heeft een `render(ctx)` functie. Een scherm kan ook `enter(data)`,

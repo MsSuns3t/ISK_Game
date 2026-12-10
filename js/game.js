@@ -14,7 +14,8 @@ const palette = {
 const fruitImages = {
   apple: loadImage('../assets/images/fruitbowl/apple.png'),
   banana: loadImage('../assets/images/fruitbowl/banana.png'),
-  orange: loadImage('../assets/images/fruitbowl/orange.png')
+  orange: loadImage('../assets/images/fruitbowl/orange.png'),
+  pear: loadImage('../assets/images/fruitbowl/pear.png')
 };
 
 // Kies uit alle beschikbare personages bij het starten van een nieuwe vraag.
@@ -22,6 +23,11 @@ const personImages = [
   'woman1.png', 'woman2.png', 'woman3.png',
   'guy1.png', 'guy2.png', 'guy3.png'
 ].map(file => loadImage(`../assets/images/human resources/${file}`));
+
+// Exam levels use a manager instead of one of the regular characters.
+const managerImages = ['manager1.png', 'manager2.png']
+  .map(file => loadImage(`../assets/images/management/${file}`));
+const bossStartedSound = new Audio(new URL('../assets/sounds/boss started.mp3', import.meta.url));
 
 // Biedt één game-instantie met dezelfde functies voor opstarten, tekenen en muisinteractie.
 export function createGame({ canvas, navigate, isDebugMode = () => false }) {
@@ -37,6 +43,8 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
   let complete = false;
   let showExplanation = false;
   let personImage = null;
+  let availablePersonImages = personImages;
+  let isExam = false;
   let hitAreas = [];
 
   // Een goed antwoord markeert de vraag; bij de laatste vraag wordt het level opgeslagen.
@@ -113,8 +121,15 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
 
   // Vermijdt dat hetzelfde personage direct twee keer achter elkaar wordt getoond.
   function choosePerson() {
-    const choices = personImages.filter(image => image !== personImage);
+    const choices = availablePersonImages.filter(image => image !== personImage);
     personImage = choices[Math.floor(Math.random() * choices.length)];
+  }
+
+  function playExamSound() {
+    bossStartedSound.currentTime = 0;
+    bossStartedSound.play().catch(error => {
+      console.error('Het examengeluid kon niet worden afgespeeld.', error);
+    });
   }
 
   // Registreert tijdens render() een klikbaar gebied voor een actie.
@@ -130,7 +145,10 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
         throw new Error(`Unknown level: ${levelId}`);
       }
       const map = maps[Math.floor((levelId - 1) / 4)];
-      level = map.levels[(levelId - 1) % 4];
+      const levelIndex = (levelId - 1) % map.levels.length;
+      level = map.levels[levelIndex];
+      isExam = levelIndex === map.levels.length - 1;
+      availablePersonImages = isExam ? managerImages : personImages;
       questionIndex = 0;
       answer = '';
       wrongAttempts = 0;
@@ -141,6 +159,7 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
         : 'Je kunt het!';
       complete = false;
       showExplanation = true;
+      if (isExam) playExamSound();
       choosePerson();
     },
 
@@ -155,7 +174,7 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
       ctx.fillStyle = palette.ink;
       ctx.textAlign = 'left';
       ctx.font = 'bold 27px sans-serif';
-      ctx.fillText(`${map.title}  ·  Level ${localLevel}`, 42, 48);
+      ctx.fillText(`${map.title}  ·  ${isExam ? 'Examen' : `Level ${localLevel}`}`, 42, 48);
       ctx.font = '15px sans-serif';
       ctx.fillStyle = palette.muted;
       ctx.fillText(level.title, 44, 74);
@@ -165,7 +184,7 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
         ctx.fillStyle = palette.ink;
         ctx.textAlign = 'left';
         ctx.font = 'bold 24px sans-serif';
-        ctx.fillText('Zo werkt dit level', 220, 180);
+        ctx.fillText(isExam ? 'Examen: zo werkt dit level' : 'Zo werkt dit level', 220, 180);
         ctx.fillStyle = palette.muted;
         ctx.font = '17px sans-serif';
         wrapText(ctx, level.explanation, 220, 220, 520, 26, 5);
@@ -308,6 +327,8 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
     exit() {
       levelId = null;
       level = null;
+      isExam = false;
+      availablePersonImages = personImages;
     }
   };
 

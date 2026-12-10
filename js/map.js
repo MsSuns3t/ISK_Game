@@ -19,6 +19,7 @@ const MAP_CONFIG = {
   startLabel: 'Tik om te starten',
   lockedLabel: 'Nog niet open',
   completeLabel: 'Klaar!',
+  examLabel: 'EXAMEN',
   tab: { y: 38, width: 190, height: 48, gap: 12, right: 42 },
   back: { x: 42, y: 104, width: 120, height: 42 },
   progress: { x: 44, y: 258, width: 872, height: 10 },
@@ -164,6 +165,10 @@ export function createMap({ canvas, navigate, isDebugMode = () => false }) {
         ctx.textBaseline = 'middle';
         ctx.fillText(String(index + 1), x, y + 1);
         ctx.textBaseline = 'alphabetic';
+
+        if (index === map.levels.length - 1) {
+          drawButton(ctx, x - 42, y - 59, 84, 22, MAP_CONFIG.examLabel, colors.purple, '#ffffff');
+        }
 
         ctx.fillStyle = colors.ink;
         ctx.font = '15px sans-serif';

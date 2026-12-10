@@ -32,7 +32,7 @@ korte zinnen wat je gaat leren en hoe je de som maakt.
 
 Elke vraag heeft een verhaal, een som en een goed antwoord. Bij fruit kun je ook
 een plaatje kiezen: `apple`, `banana` of `orange`. De plaatjes staan in
-`assets/images`. Na twee foute antwoorden krijgt de speler vier keuzes.
+`assets/images/fruitbowl`. Na twee foute antwoorden krijgt de speler vier keuzes.
 
 Een level opent als het level ervoor af is. De volgende kaart opent als alle
 levels van de vorige kaart af zijn. De voortgang wordt in de browser bewaard.

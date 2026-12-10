@@ -12,9 +12,9 @@ const palette = {
 
 // Afbeeldingen worden vooraf geladen zodat ze alleen in render() worden getekend als ze beschikbaar zijn.
 const fruitImages = {
-  apple: loadImage('../assets/images/apple.png'),
-  banana: loadImage('../assets/images/banana.png'),
-  orange: loadImage('../assets/images/orange.png')
+  apple: loadImage('../assets/images/fruitbowl/apple.png'),
+  banana: loadImage('../assets/images/fruitbowl/banana.png'),
+  orange: loadImage('../assets/images/fruitbowl/orange.png')
 };
 
 // Kies uit alle beschikbare personages bij het starten van een nieuwe vraag.

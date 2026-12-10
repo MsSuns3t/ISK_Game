@@ -21,7 +21,7 @@ const fruitImages = {
 const personImages = [
   'woman1.png', 'woman2.png', 'woman3.png',
   'guy1.png', 'guy2.png', 'guy3.png'
-].map(file => loadImage(`../assets/images/person/${file}`));
+].map(file => loadImage(`../assets/images/human resources/${file}`));
 
 // Biedt één game-instantie met dezelfde functies voor opstarten, tekenen en muisinteractie.
 export function createGame({ canvas, navigate }) {

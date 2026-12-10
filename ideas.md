@@ -6,3 +6,9 @@ Aan het einde van elke map een boss level (end review) met veel moeilijkere vrag
 "konami code" debug mode (up up down down left right left right toetsen indrukken) om levels vrij te bereiken zonder progress.
 
 speelveld is te klein
+
+Knop hoofdmenu voor switchen engels of nederlands
+
+Tutorial toevoegen/uitbreiden
+
+Eventueel styling hoofpagina nog wat aanpassen/opleuken

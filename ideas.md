@@ -3,4 +3,4 @@ Als je een level klaar hebt, dan feliciteert een persoon je dat je het level kla
 Alleen op moeilijk komt de manager erbij en die vraagt moeilijke vragen.
 Aan het einde van elke map een boss level (end review) met veel moeilijkere vragen, maar niet te moeilijk. Managers in alle opdrachten van zo'n level.
 
-"konami code" debug mode (up up down down left right left right toetsen indrukken)
+"konami code" debug mode (up up down down left right left right toetsen indrukken) om levels vrij te bereiken zonder progress.

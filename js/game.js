@@ -24,7 +24,7 @@ const personImages = [
 ].map(file => loadImage(`../assets/images/human resources/${file}`));
 
 // Biedt één game-instantie met dezelfde functies voor opstarten, tekenen en muisinteractie.
-export function createGame({ canvas, navigate }) {
+export function createGame({ canvas, navigate, isDebugMode = () => false }) {
   // Status die bij een level hoort en verandert tijdens het beantwoorden van vragen.
   let levelId = null;
   let level = null;
@@ -44,9 +44,11 @@ export function createGame({ canvas, navigate }) {
     questionAnswered = true;
     showChoices = false;
     if (questionIndex === level.questions.length - 1) {
-      completeLevel(levelId);
+      if (!isDebugMode()) completeLevel(levelId);
       complete = true;
-      characterMessage = 'Goed gedaan! Alle tien vragen zijn af.';
+      characterMessage = isDebugMode()
+        ? 'Goed gedaan! Debug mode slaat geen voortgang op.'
+        : 'Goed gedaan! Alle tien vragen zijn af.';
     } else {
       characterMessage = 'Goed gedaan! Tik op Volgende.';
     }

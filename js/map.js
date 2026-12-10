@@ -36,7 +36,7 @@ const MAP_CONFIG = {
   ]
 };
 
-export function createMap({ canvas, navigate }) {
+export function createMap({ canvas, navigate, isDebugMode = () => false }) {
   let selectedMap = 0;
   let notice = '';
   let noticeTimer = 0;
@@ -92,7 +92,7 @@ export function createMap({ canvas, navigate }) {
       const tabsLeft = canvas.width - (maps.length * tab.width + (maps.length - 1) * tab.gap) - tab.right;
       maps.forEach((map, index) => {
         const x = tabsLeft + index * (tab.width + tab.gap);
-        const unlocked = isMapUnlocked(index);
+        const unlocked = isDebugMode() || isMapUnlocked(index);
         drawButton(ctx, x, tab.y, tab.width, tab.height, `${map.title}${unlocked ? '' : '  🔒'}`,
           index === selectedMap ? colors.purple : '#e7e2f5',
           index === selectedMap ? '#ffffff' : colors.ink);
@@ -119,6 +119,11 @@ export function createMap({ canvas, navigate }) {
       ctx.fillText(map.learning, 44, 235);
       ctx.textAlign = 'right';
       ctx.fillText(MAP_CONFIG.progressLabel(count, map.levels.length), canvas.width - 44, 184);
+      if (isDebugMode()) {
+        ctx.fillStyle = colors.purple;
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('DEBUG AAN · voortgang wordt niet opgeslagen', canvas.width - 44, 208);
+      }
       ctx.textAlign = 'left';
 
       const progress = MAP_CONFIG.progress;
@@ -130,7 +135,7 @@ export function createMap({ canvas, navigate }) {
       map.levels.forEach((level, index) => {
         const levelId = currentGlobalId + index;
         const isDone = done.includes(levelId);
-        const unlocked = index === 0 || done.includes(levelId - 1);
+        const unlocked = isDebugMode() || index === 0 || done.includes(levelId - 1);
         const node = MAP_CONFIG.levelNodes[index];
         const { x, y } = node;
 

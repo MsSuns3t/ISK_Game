@@ -354,17 +354,25 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
     },
 
     handleKeyDown(key) {
-      if (showExplanation || complete || questionAnswered || showChoices) return false;
+      if (showExplanation) return false;
+      if (key === 'Enter') {
+        if (complete || questionAnswered) {
+          advanceQuestion();
+          return true;
+        }
+        if (!showChoices) {
+          checkAnswer();
+          return true;
+        }
+        return false;
+      }
+      if (complete || questionAnswered || showChoices) return false;
       if (/^\d$/.test(key)) {
         appendDigit(key);
         return true;
       }
       if (key === 'Backspace') {
         deleteDigit();
-        return true;
-      }
-      if (key === 'Enter') {
-        checkAnswer();
         return true;
       }
       return false;

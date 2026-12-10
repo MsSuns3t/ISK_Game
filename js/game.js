@@ -28,6 +28,8 @@ const personImages = [
 const managerImages = ['manager1.png', 'manager2.png']
   .map(file => loadImage(`../assets/images/management/${file}`));
 const bossStartedSound = new Audio(new URL('../assets/sounds/boss started.mp3', import.meta.url));
+const correctSound = new Audio(new URL('../assets/sounds/correct.mp3', import.meta.url));
+const levelCompleteSound = new Audio(new URL('../assets/sounds/tada.wav', import.meta.url));
 
 // Biedt één game-instantie met dezelfde functies voor opstarten, tekenen en muisinteractie.
 export function createGame({ canvas, navigate, isDebugMode = () => false }) {
@@ -57,8 +59,10 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
       characterMessage = isDebugMode()
         ? 'Goed gedaan! Debug mode slaat geen voortgang op.'
         : 'Goed gedaan! Alle tien vragen zijn af.';
+      playSound(correctSound, 'goede antwoord', () => playSound(levelCompleteSound, 'level afgerond'));
     } else {
       characterMessage = 'Goed gedaan! Tik op Volgende.';
+      playSound(correctSound, 'goede antwoord');
     }
   }
 
@@ -126,9 +130,23 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
   }
 
   function playExamSound() {
+    stopExamSound();
+    playSound(bossStartedSound, 'exam gestart');
+  }
+
+  function stopExamSound() {
+    bossStartedSound.pause();
     bossStartedSound.currentTime = 0;
-    bossStartedSound.play().catch(error => {
-      console.error('Het examengeluid kon niet worden afgespeeld.', error);
+  }
+
+  function playSound(sound, label, afterPlayback) {
+    sound.currentTime = 0;
+    const handleEnded = () => afterPlayback?.();
+    if (afterPlayback) sound.addEventListener('ended', handleEnded, { once: true });
+    sound.play().catch(error => {
+      if (afterPlayback) sound.removeEventListener('ended', handleEnded);
+      console.error(`Het geluid voor ${label} kon niet worden afgespeeld.`, error);
+      afterPlayback?.();
     });
   }
 
@@ -169,6 +187,13 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
       ctx.fillStyle = '#f8f7fc';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      if (complete) {
+        drawVictoryScreen(ctx, canvas, level, personImage);
+        addButton(canvas.width / 2 - 100, 420, 200, 54,
+          'Naar de kaart', () => navigate('map'), 'primary');
+        return;
+      }
+
       const map = maps[Math.floor((levelId - 1) / 4)];
       const localLevel = (levelId - 1) % 4 + 1;
       ctx.fillStyle = palette.ink;
@@ -189,9 +214,13 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
         ctx.font = '17px sans-serif';
         wrapText(ctx, level.explanation, 220, 220, 520, 26, 5);
         drawButton(ctx, 220, 350, 112, 48, '← Kaart', 'soft');
-        addButton(220, 350, 112, 48, 'Terug', () => navigate('map'), 'soft');
+        addButton(220, 350, 112, 48, 'Terug', () => {
+          stopExamSound();
+          navigate('map');
+        }, 'soft');
         drawButton(ctx, 390, 350, 180, 48, 'Beginnen', 'primary');
         addButton(390, 350, 180, 48, 'Beginnen', () => {
+          stopExamSound();
           showExplanation = false;
         }, 'primary');
         return;
@@ -325,6 +354,7 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
 
     // Maak oude levelgegevens leeg zodra het spel wordt verlaten.
     exit() {
+      stopExamSound();
       levelId = null;
       level = null;
       isExam = false;
@@ -413,6 +443,23 @@ function drawPerson(ctx, x, y, image) {
   if (image?.complete && image.naturalWidth > 0) {
     ctx.drawImage(image, x - 90, y - 185, 180, 180);
   }
+}
+
+function drawVictoryScreen(ctx, canvas, level, personImage) {
+  drawCard(ctx, 170, 52, 620, 436);
+  ctx.fillStyle = palette.green;
+  ctx.font = 'bold 36px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Goed gedaan!', canvas.width / 2, 112);
+  ctx.fillStyle = palette.ink;
+  ctx.font = '21px sans-serif';
+  ctx.fillText('Je hebt alle vragen goed beantwoord.', canvas.width / 2, 150);
+  ctx.fillStyle = palette.muted;
+  ctx.font = '17px sans-serif';
+  ctx.fillText(`Level af: ${level.title}`, canvas.width / 2, 181);
+  drawPerson(ctx, canvas.width / 2, 375, personImage);
+  drawButton(ctx, canvas.width / 2 - 100, 420, 200, 54, 'Naar de kaart', 'primary');
+  ctx.textAlign = 'left';
 }
 
 // Verdeel een tekst in maximaal drie regels binnen de opgegeven breedte.

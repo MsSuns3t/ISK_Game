@@ -9,9 +9,11 @@ export const maps = [
     id: 1,
     title: 'Makkelijk',
     subtitle: 'Optellen en aftrekken',
+    learning: 'Plus: tel erbij. Min: haal eraf. Kijk naar de prijs van elk stuk fruit.',
     levels: [
       {
         title: 'Fruit kopen',
+        explanation: 'Kijk naar de prijs van het fruit. Tel prijzen op als je meer koopt. Trek de prijs af als je geld terugkrijgt.',
         prices: [['Appel', '€1'], ['Banaan', '€2'], ['Sinaasappel', '€3']],
         equations: [
           '€1 + €1 = ?', '€1 + €1 + €1 = ?', '€2 + €2 = ?', '€1 + €2 = ?',
@@ -34,6 +36,7 @@ export const maps = [
       },
       {
         title: 'Een lekker ontbijt',
+        explanation: 'Tel de prijzen op van alles wat je koopt. Betaal je met meer geld? Trek de prijs dan van je geld af.',
         prices: [['Banaan', '€2'], ['Appel', '€1'], ['Sinaasappel', '€3']],
         equations: [
           '€2 + €2 = ?', '€2 + €1 = ?', '3 − 1 = ?', '€1 + €1 + €3 = ?',
@@ -55,6 +58,7 @@ export const maps = [
       },
       {
         title: 'Naar de markt',
+        explanation: 'Tel fruit bij elkaar op. Verkoop of geef je fruit weg? Trek dat aantal eraf.',
         prices: [['Sinaasappel', '€3'], ['Banaan', '€2'], ['Appel', '€1']],
         equations: [
           '€3 + €3 = ?', '€3 + €1 = ?', '5 − 2 = ?', '€2 + €2 + €1 + €1 = ?',
@@ -77,6 +81,7 @@ export const maps = [
       },
       {
         title: 'De fruitmand',
+        explanation: 'Komt er fruit bij? Tel het erbij. Gaat er fruit uit? Trek het eraf.',
         prices: [['Appel', '€1'], ['Banaan', '€2'], ['Sinaasappel', '€3']],
         equations: [
           '6 − 2 = ?', '3 + 2 = ?', '4 − 1 = ?', '2 + 3 = ?', '8 − 3 = ?',
@@ -101,9 +106,11 @@ export const maps = [
     id: 2,
     title: 'Middel',
     subtitle: 'Keer en delen',
+    learning: 'Keer: tel gelijke groepjes op. Delen: verdeel alles eerlijk.',
     levels: [
       {
         title: 'Samen delen',
+        explanation: 'Delen is eerlijk verdelen. Keer is hetzelfde aantal groepjes bij elkaar optellen.',
         prices: [['Koekje', '€1'], ['Sap', '€2']],
         equations: [
           '8 ÷ 4 = ?', '12 ÷ 3 = ?', '4 × 2 = ?', '10 ÷ 5 = ?', '3 × 3 = ?',
@@ -124,6 +131,7 @@ export const maps = [
       },
       {
         title: 'De supermarkt',
+        explanation: 'Koop je meer van hetzelfde? Tel de groepjes bij elkaar op. Delen is alles eerlijk verdelen.',
         prices: [['Pak sap', '€3'], ['Appel', '€1'], ['Banaan', '€2']],
         equations: [
           '3 × €3 = ?', '4 × €2 = ?', '2 × €3 + 2 × €1 = ?',
@@ -145,6 +153,7 @@ export const maps = [
       },
       {
         title: 'Op reis',
+        explanation: 'Tel gelijke groepjes kaartjes of stoelen bij elkaar op. Of deel ze in gelijke groepjes.',
         prices: [['Buskaartje', '€4'], ['Treinkaartje', '€6']],
         equations: [
           '3 × €4 = ?', '€20 ÷ 4 = ?', '2 × €6 = ?', '12 ÷ 4 = ?',
@@ -166,6 +175,7 @@ export const maps = [
       },
       {
         title: 'Een groot feest',
+        explanation: 'Tel eerst de spullen op. Deel ze daarna eerlijk. Krijgt iedereen evenveel? Tel de groepjes bij elkaar op.',
         prices: [['Cupcake', '€2'], ['Sap', '€3']],
         equations: [
           '12 ÷ 3 = ?', '5 × €2 = ?', '4 × 3 = ?', '18 ÷ 6 = ?',
@@ -191,9 +201,11 @@ export const maps = [
     id: 3,
     title: 'Moeilijk',
     subtitle: 'Geld en procenten',
+    learning: 'Oefen met geld en korting. Korting betekent: je betaalt minder.',
     levels: [
       {
         title: 'Korting',
+        explanation: 'Korting betekent dat je minder betaalt. Trek de korting van de prijs af. Voorbeeld: 10% van €10 is €1 korting.',
         prices: [['Jas', '€20'], ['Tas', '€10'], ['Banaan', '€2']],
         equations: [
           '€20 − €2 = ?', '€10 − €1 = ?', '€20 − 10% van €20 = ?',
@@ -216,6 +228,7 @@ export const maps = [
       },
       {
         title: 'Naar de winkel',
+        explanation: 'Tel de prijzen bij elkaar op. Betaal je met meer geld? Trek de prijs van je geld af. Dan weet je hoeveel terugkomt.',
         prices: [['Boek', '€7'], ['Pen', '€3'], ['Appel', '€1']],
         equations: [
           '€7 + €3 = ?', '2 × €7 = ?', '€20 − (€7 + 2 × €3) = ?',
@@ -238,6 +251,7 @@ export const maps = [
       },
       {
         title: 'Sparen',
+        explanation: 'Krijg je geld? Tel het erbij. Geef je geld uit? Trek dat bedrag eraf.',
         prices: [['Appel', '€1'], ['Banaan', '€2'], ['Spaarpot', '€5']],
         equations: [
           '€5 + €4 = ?', '4 × €3 = ?', '€20 − €5 = ?', '5 × €2 = ?',
@@ -259,6 +273,7 @@ export const maps = [
       },
       {
         title: 'De laatste som',
+        explanation: 'Lees de vraag rustig. Tel erbij, trek eraf of tel gelijke groepjes op. Trek korting van de prijs af.',
         prices: [['Jas', '€20'], ['Sinaasappel', '€3'], ['Banaan', '€2']],
         equations: [
           '€20 − €5 = ?', '3 × €3 = ?', '4 × €2 + €3 = ?',

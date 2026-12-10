@@ -1,6 +1,7 @@
 import { maps } from './levels.js';
 import { completeLevel, isLevelComplete } from './progress.js';
 
+// Kleuren die door het volledige spelveld worden gebruikt.
 const palette = {
   ink: '#29324b',
   purple: '#7256c9',
@@ -9,17 +10,22 @@ const palette = {
   muted: '#8a8fa3'
 };
 
+// Afbeeldingen worden vooraf geladen zodat ze alleen in render() worden getekend als ze beschikbaar zijn.
 const fruitImages = {
   apple: loadImage('../assets/images/apple.png'),
   banana: loadImage('../assets/images/banana.png'),
   orange: loadImage('../assets/images/orange.png')
 };
+
+// Kies uit alle beschikbare personages bij het starten van een nieuwe vraag.
 const personImages = [
   'woman1.png', 'woman2.png', 'woman3.png',
   'guy1.png', 'guy2.png', 'guy3.png'
 ].map(file => loadImage(`../assets/images/person/${file}`));
 
+// Biedt één game-instantie met dezelfde functies voor opstarten, tekenen en muisinteractie.
 export function createGame({ canvas, navigate }) {
+  // Status die bij een level hoort en verandert tijdens het beantwoorden van vragen.
   let levelId = null;
   let level = null;
   let questionIndex = 0;
@@ -29,9 +35,11 @@ export function createGame({ canvas, navigate }) {
   let characterMessage = 'Je kunt het!';
   let questionAnswered = false;
   let complete = false;
+  let showExplanation = false;
   let personImage = null;
   let hitAreas = [];
 
+  // Een goed antwoord markeert de vraag; bij de laatste vraag wordt het level opgeslagen.
   function acceptAnswer() {
     questionAnswered = true;
     showChoices = false;
@@ -44,6 +52,7 @@ export function createGame({ canvas, navigate }) {
     }
   }
 
+  // Controleert het ingetoetste antwoord en toont na twee fouten een reeks keuzeknoppen.
   function checkAnswer() {
     if (complete || questionAnswered || showChoices) return;
     if (!answer) {
@@ -64,6 +73,7 @@ export function createGame({ canvas, navigate }) {
     }
   }
 
+  // Verwerkt een antwoord dat via de extra keuzeknoppen is gekozen.
   function chooseAnswer(value) {
     if (!showChoices || questionAnswered || complete) return;
     answer = String(value);
@@ -75,6 +85,7 @@ export function createGame({ canvas, navigate }) {
     }
   }
 
+  // Bouwt foutieve antwoorden op rond het correcte antwoord en voegt dit op een wisselende positie toe.
   function getAnswerChoices() {
     const correctAnswer = level.questions[questionIndex].answer;
     const choices = [Math.max(0, correctAnswer - 1), correctAnswer + 1, correctAnswer + 2];
@@ -82,6 +93,7 @@ export function createGame({ canvas, navigate }) {
     return choices;
   }
 
+  // Verplaatst naar de volgende vraag, of keert na afronding terug naar de kaart.
   function advanceQuestion() {
     if (complete) {
       navigate('map');
@@ -97,16 +109,19 @@ export function createGame({ canvas, navigate }) {
     choosePerson();
   }
 
+  // Vermijdt dat hetzelfde personage direct twee keer achter elkaar wordt getoond.
   function choosePerson() {
     const choices = personImages.filter(image => image !== personImage);
     personImage = choices[Math.floor(Math.random() * choices.length)];
   }
 
+  // Registreert tijdens render() een klikbaar gebied voor een actie.
   function addButton(x, y, width, height, label, action, style = 'key') {
     hitAreas.push({ x, y, width, height, action, label, style });
   }
 
   return {
+    // Laadt het gekozen level en zet alle antwoordstatussen terug.
     enter(data) {
       levelId = data.levelId;
       if (!Number.isInteger(levelId) || levelId < 1 || levelId > 12) {
@@ -123,8 +138,11 @@ export function createGame({ canvas, navigate }) {
         ? 'Je hebt dit level al af. Je mag het opnieuw doen!'
         : 'Je kunt het!';
       complete = false;
+      showExplanation = true;
       choosePerson();
     },
+
+    // Tekent het volledige spelbeeld en registreert tegelijk alle interactieve knoppen.
     render(ctx) {
       hitAreas = [];
       ctx.fillStyle = '#f8f7fc';
@@ -139,16 +157,40 @@ export function createGame({ canvas, navigate }) {
       ctx.font = '15px sans-serif';
       ctx.fillStyle = palette.muted;
       ctx.fillText(level.title, 44, 74);
+
+      if (showExplanation) {
+        drawCard(ctx, 180, 130, 600, 300);
+        ctx.fillStyle = palette.ink;
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('Zo werkt dit level', 220, 180);
+        ctx.fillStyle = palette.muted;
+        ctx.font = '17px sans-serif';
+        wrapText(ctx, level.explanation, 220, 220, 520, 26, 5);
+        drawButton(ctx, 220, 350, 112, 48, '← Kaart', 'soft');
+        addButton(220, 350, 112, 48, 'Terug', () => navigate('map'), 'soft');
+        drawButton(ctx, 390, 350, 180, 48, 'Beginnen', 'primary');
+        addButton(390, 350, 180, 48, 'Beginnen', () => {
+          showExplanation = false;
+        }, 'primary');
+        return;
+      }
+
       ctx.textAlign = 'right';
       ctx.fillStyle = palette.ink;
       ctx.font = 'bold 14px sans-serif';
       ctx.fillText(`Vraag ${questionIndex + 1} van ${level.questions.length}`, 918, 47);
+
+      // Voortgang toont het aantal afgeronde vragen, inclusief de huidige wanneer deze goed is.
       drawQuestionProgress(ctx, 748, 59, 170, 8,
         (questionIndex + (questionAnswered ? 1 : 0)) / level.questions.length);
+
+      // Navigatieknop naar de overzichtskaart.
       ctx.textAlign = 'left';
       drawButton(ctx, 42, 90, 112, 42, '← Kaart', 'soft');
       addButton(42, 90, 112, 42, 'Terug', () => navigate('map'), 'soft');
 
+      // Prijzenlijst van het actieve level.
       drawCard(ctx, 42, 150, 195, 335);
       ctx.fillStyle = palette.ink;
       ctx.textAlign = 'left';
@@ -171,6 +213,7 @@ export function createGame({ canvas, navigate }) {
         ctx.fillText(item[1], 208, rowY + 2);
       });
 
+      // Vraagkaart met eventueel relevante fruitafbeeldingen.
       drawCard(ctx, 257, 135, 435, 160);
       drawSpeechBubble(ctx, 280, 151, 386, 130);
       const question = level.questions[questionIndex];
@@ -196,6 +239,7 @@ export function createGame({ canvas, navigate }) {
         }
       });
 
+      // Huidige antwoordweergave.
       drawCard(ctx, 257, 305, 435, 61);
       ctx.fillStyle = palette.muted;
       ctx.font = '14px sans-serif';
@@ -204,6 +248,7 @@ export function createGame({ canvas, navigate }) {
       ctx.font = 'bold 24px sans-serif';
       ctx.fillText(answer || '…', 276, 352);
 
+      // Na twee fouten worden keuzeknoppen getoond; anders verschijnt het numerieke toetsenbord.
       if (showChoices) {
         getAnswerChoices().forEach((choice, index) => {
           const x = 306 + (index % 2) * 112;
@@ -231,6 +276,7 @@ export function createGame({ canvas, navigate }) {
         });
       }
 
+      // De hoofdknop wisselt tussen nakijken, volgende en terug naar de kaart.
       const actionLabel = complete ? 'Naar kaart' : questionAnswered ? 'Volgende' : 'Nakijken';
       const actionStyle = complete ? 'done' : 'primary';
       if (!showChoices || complete || questionAnswered) {
@@ -239,6 +285,7 @@ export function createGame({ canvas, navigate }) {
           complete || questionAnswered ? advanceQuestion : checkAnswer, actionStyle);
       }
 
+      // Personage en bemoedigende boodschap.
       drawPerson(ctx, 815, 345, personImage);
       drawCard(ctx, 732, 365, 190, 88);
       ctx.fillStyle = palette.ink;
@@ -246,33 +293,41 @@ export function createGame({ canvas, navigate }) {
       ctx.font = '15px sans-serif';
       wrapText(ctx, characterMessage, 750, 394, 154, 22, 3);
     },
+
+    // Zoek het bovenste overeenkomende klikgebied van achter naar voren.
     handleClick(x, y) {
       const area = hitAreas.slice().reverse().find(item =>
         x >= item.x && x <= item.x + item.width &&
         y >= item.y && y <= item.y + item.height);
       area?.action();
     },
+
+    // Maak oude levelgegevens leeg zodra het spel wordt verlaten.
     exit() {
       levelId = null;
       level = null;
     }
   };
 
+  // Voegt maximaal vijf cijfers toe zolang het antwoord nog niet is goedgekeurd.
   function appendDigit(digit) {
     if (!questionAnswered && !complete && answer.length < 5) answer += digit;
   }
 
+  // Leegt het antwoord met de C-knop.
   function clearAnswer() {
     if (questionAnswered || complete) return;
     answer = '';
   }
 
+  // Verwijdert het laatste cijfer met de terug-knop.
   function deleteDigit() {
     if (questionAnswered || complete) return;
     answer = answer.slice(0, -1);
   }
 }
 
+// Tekent een wit paneel met afgeronde hoeken.
 function drawCard(ctx, x, y, width, height) {
   ctx.fillStyle = '#ffffff';
   roundRect(ctx, x, y, width, height, 18);
@@ -282,6 +337,7 @@ function drawCard(ctx, x, y, width, height) {
   ctx.stroke();
 }
 
+// Tekent de tekstballon die bij het personage hoort.
 function drawSpeechBubble(ctx, x, y, width, height) {
   ctx.fillStyle = '#f5f2ff';
   roundRect(ctx, x, y, width, height, 16);
@@ -293,6 +349,7 @@ function drawSpeechBubble(ctx, x, y, width, height) {
   ctx.fill();
 }
 
+// Tekent een knop met een bijbehorende tekstkleur en vulstijl.
 function drawButton(ctx, x, y, width, height, label, style) {
   const fills = { key: '#ffffff', soft: '#e9e4f5', primary: palette.purple, done: palette.green };
   ctx.fillStyle = fills[style];
@@ -308,6 +365,7 @@ function drawButton(ctx, x, y, width, height, label, style) {
   ctx.textBaseline = 'alphabetic';
 }
 
+// Tekent een horizontale voortgangsbalk voor de vragen in het level.
 function drawQuestionProgress(ctx, x, y, width, height, progress) {
   ctx.fillStyle = '#e5e1ef';
   roundRect(ctx, x, y, width, height, 5);
@@ -319,6 +377,7 @@ function drawQuestionProgress(ctx, x, y, width, height, progress) {
   }
 }
 
+// Laadt een afbeelding via het modulebestand en meldt een fout als het bestand ontbreekt.
 function loadImage(path) {
   const image = new Image();
   image.onerror = () => console.error(`Afbeelding kon niet worden geladen: ${path}`);
@@ -326,12 +385,14 @@ function loadImage(path) {
   return image;
 }
 
+// Tekent het gekozen personage alleen nadat de afbeelding volledig is geladen.
 function drawPerson(ctx, x, y, image) {
   if (image?.complete && image.naturalWidth > 0) {
     ctx.drawImage(image, x - 90, y - 185, 180, 180);
   }
 }
 
+// Verdeel een tekst in maximaal drie regels binnen de opgegeven breedte.
 function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
   const words = text.split(' ');
   let line = '';
@@ -350,6 +411,7 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
   if (line && lines < maxLines) ctx.fillText(line, x, y + lines * lineHeight);
 }
 
+// Hulpfunctie voor alle canvasvormen die dezelfde afgeronde rechthoek gebruiken.
 function roundRect(ctx, x, y, width, height, radius) {
   ctx.beginPath();
   ctx.roundRect(x, y, width, height, radius);

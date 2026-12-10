@@ -10,20 +10,53 @@ const colors = {
   muted: '#8a8fa3'
 };
 
+// Pas hier de teksten en plaats van onderdelen op de levelkaart aan.
+const MAP_CONFIG = {
+  title: 'Kies een kaart',
+  instruction: 'Maak de levels af om verder te gaan.',
+  backLabel: 'Terug',
+  progressLabel: (done, total) => `${done} van ${total} klaar`,
+  startLabel: 'Tik om te starten',
+  lockedLabel: 'Nog niet open',
+  completeLabel: 'Klaar!',
+  tab: { y: 38, width: 190, height: 48, gap: 12, right: 42 },
+  back: { x: 42, y: 104, width: 120, height: 42 },
+  progress: { x: 44, y: 258, width: 872, height: 10 },
+  world: { x: 42, y: 276, width: 876, height: 232 },
+  levelNodes: [
+    { x: 130, y: 370 },
+    { x: 365, y: 325 },
+    { x: 600, y: 370 },
+    { x: 835, y: 325 }
+  ],
+  palettes: [
+    ['#e9f4e9', '#d2e7d5', '#b9dbbf'],
+    ['#e7eff9', '#cdddf2', '#b3c9e8'],
+    ['#f5eafa', '#ead8f1', '#dbbfe8']
+  ]
+};
+
 export function createMap({ canvas, navigate }) {
   let selectedMap = 0;
   let notice = '';
   let noticeTimer = 0;
   const hitAreas = [];
 
+  function firstLevelId(mapIndex) {
+    return maps.slice(0, mapIndex)
+      .reduce((total, previousMap) => total + previousMap.levels.length, 0) + 1;
+  }
+
   function completedCount(mapIndex) {
     const done = getCompletedLevels();
+    const firstId = firstLevelId(mapIndex);
     return maps[mapIndex].levels.filter((_, index) =>
-      done.includes(mapIndex * 4 + index + 1)).length;
+      done.includes(firstId + index)).length;
   }
 
   function isMapUnlocked(mapIndex) {
-    return mapIndex === 0 || completedCount(mapIndex - 1) === 4;
+    return mapIndex === 0 ||
+      completedCount(mapIndex - 1) === maps[mapIndex - 1].levels.length;
   }
 
   function showNotice(message) {
@@ -46,24 +79,24 @@ export function createMap({ canvas, navigate }) {
       ctx.fillStyle = colors.ink;
       ctx.font = 'bold 31px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('Kies een kaart', 42, 52);
+      ctx.fillText(MAP_CONFIG.title, 42, 52);
       ctx.font = '16px sans-serif';
       ctx.fillStyle = colors.muted;
-      ctx.fillText('Maak de levels af om verder te gaan.', 44, 80);
+      ctx.fillText(MAP_CONFIG.instruction, 44, 80);
 
-      drawButton(ctx, 42, 104, 120, 42, 'Terug', '#e7e2f5', colors.ink);
-      hitAreas.push({ x: 42, y: 104, w: 120, h: 42, action: () => navigate('menu') });
+      const back = MAP_CONFIG.back;
+      drawButton(ctx, back.x, back.y, back.width, back.height, MAP_CONFIG.backLabel, '#e7e2f5', colors.ink);
+      hitAreas.push({ x: back.x, y: back.y, w: back.width, h: back.height, action: () => navigate('menu') });
 
-      const tabWidth = 190;
-      const tabGap = 12;
-      const tabsLeft = 960 - (maps.length * tabWidth + (maps.length - 1) * tabGap) - 42;
+      const tab = MAP_CONFIG.tab;
+      const tabsLeft = canvas.width - (maps.length * tab.width + (maps.length - 1) * tab.gap) - tab.right;
       maps.forEach((map, index) => {
-        const x = tabsLeft + index * (tabWidth + tabGap);
+        const x = tabsLeft + index * (tab.width + tab.gap);
         const unlocked = isMapUnlocked(index);
-        drawButton(ctx, x, 38, tabWidth, 48, `${map.title}${unlocked ? '' : '  🔒'}`,
+        drawButton(ctx, x, tab.y, tab.width, tab.height, `${map.title}${unlocked ? '' : '  🔒'}`,
           index === selectedMap ? colors.purple : '#e7e2f5',
           index === selectedMap ? '#ffffff' : colors.ink);
-        hitAreas.push({ x, y: 38, w: tabWidth, h: 48, action: () => {
+        hitAreas.push({ x, y: tab.y, w: tab.width, h: tab.height, action: () => {
           if (!unlocked) {
             showNotice(`Maak eerst alle levels van ${maps[index - 1].title} af.`);
             return;
@@ -82,31 +115,33 @@ export function createMap({ canvas, navigate }) {
       ctx.font = '16px sans-serif';
       ctx.fillStyle = colors.muted;
       ctx.fillText(map.subtitle, 44, 209);
+      ctx.font = '14px sans-serif';
+      ctx.fillText(map.learning, 44, 235);
       ctx.textAlign = 'right';
-      ctx.fillText(`${count} van 4 klaar`, 916, 184);
+      ctx.fillText(MAP_CONFIG.progressLabel(count, map.levels.length), canvas.width - 44, 184);
       ctx.textAlign = 'left';
 
-      drawProgress(ctx, 44, 222, 872, 10, count / 4);
+      const progress = MAP_CONFIG.progress;
+      drawProgress(ctx, progress.x, progress.y, progress.width, progress.height, count / map.levels.length);
       drawWorld(ctx, selectedMap);
 
       const done = getCompletedLevels();
-      const nodes = [130, 365, 600, 835];
-      const ys = [350, 305, 350, 305];
-      const currentGlobalId = selectedMap * 4 + 1;
+      const currentGlobalId = firstLevelId(selectedMap);
       map.levels.forEach((level, index) => {
         const levelId = currentGlobalId + index;
         const isDone = done.includes(levelId);
         const unlocked = index === 0 || done.includes(levelId - 1);
-        const x = nodes[index];
-        const y = ys[index];
+        const node = MAP_CONFIG.levelNodes[index];
+        const { x, y } = node;
 
         if (index < map.levels.length - 1) {
+          const nextNode = MAP_CONFIG.levelNodes[index + 1];
           ctx.beginPath();
           ctx.setLineDash([8, 9]);
           ctx.strokeStyle = '#c9c1e2';
           ctx.lineWidth = 5;
           ctx.moveTo(x + 33, y);
-          ctx.quadraticCurveTo((x + nodes[index + 1]) / 2, 410 - y / 4, nodes[index + 1] - 33, ys[index + 1]);
+          ctx.quadraticCurveTo((x + nextNode.x) / 2, 410 - y / 4, nextNode.x - 33, nextNode.y);
           ctx.stroke();
           ctx.setLineDash([]);
         }
@@ -130,7 +165,8 @@ export function createMap({ canvas, navigate }) {
         ctx.fillText(level.title, x, y + 61);
         ctx.font = '13px sans-serif';
         ctx.fillStyle = isDone ? colors.green : unlocked ? colors.purple : colors.muted;
-        ctx.fillText(isDone ? 'Klaar!' : unlocked ? 'Tik om te starten' : 'Nog niet open', x, y + 81);
+        ctx.fillText(isDone ? MAP_CONFIG.completeLabel :
+          unlocked ? MAP_CONFIG.startLabel : MAP_CONFIG.lockedLabel, x, y + 81);
 
         hitAreas.push({ x: x - 43, y: y - 42, w: 86, h: 88, action: () => {
           if (!unlocked) {
@@ -141,7 +177,7 @@ export function createMap({ canvas, navigate }) {
         } });
       });
 
-      drawPerson(ctx, 884, 430);
+      drawPerson(ctx, canvas.width - 76, 430);
       if (notice) {
         ctx.fillStyle = '#34284f';
         roundRect(ctx, 215, 462, 530, 50, 16);
@@ -184,14 +220,10 @@ function drawProgress(ctx, x, y, width, height, progress) {
 }
 
 function drawWorld(ctx, variant) {
-  const palettes = [
-    ['#e9f4e9', '#d2e7d5', '#b9dbbf'],
-    ['#e7eff9', '#cdddf2', '#b3c9e8'],
-    ['#f5eafa', '#ead8f1', '#dbbfe8']
-  ];
-  const palette = palettes[variant];
+  const { x, y, width, height } = MAP_CONFIG.world;
+  const palette = MAP_CONFIG.palettes[variant];
   ctx.fillStyle = palette[0];
-  roundRect(ctx, 42, 248, 876, 260, 24);
+  roundRect(ctx, x, y, width, height, 24);
   ctx.fill();
   ctx.fillStyle = palette[1];
   ctx.beginPath();

@@ -29,6 +29,7 @@ const managerImages = ['manager1.png', 'manager2.png']
   .map(file => loadImage(`../assets/images/management/${file}`));
 const bossStartedSound = new Audio(new URL('../assets/sounds/boss started.mp3', import.meta.url));
 const correctSound = new Audio(new URL('../assets/sounds/correct.mp3', import.meta.url));
+correctSound.volume = 0.4;
 const levelCompleteSound = new Audio(new URL('../assets/sounds/tada.wav', import.meta.url));
 
 // Biedt één game-instantie met dezelfde functies voor opstarten, tekenen en muisinteractie.

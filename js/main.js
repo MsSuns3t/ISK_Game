@@ -2,8 +2,9 @@ import { createMenu } from './menu.js';
 import { createMap } from './map.js';
 import { createGame } from './game.js';
 
-const canvas = document.querySelector('#gameCanvas');
-const ctx = canvas.getContext('2d');
+const canvasElement = document.querySelector('#gameCanvas');
+const canvas = { width: 960, height: 540 };
+const ctx = canvasElement.getContext('2d');
 let currentScreen;
 let debugMode = false;
 let konamiIndex = 0;
@@ -12,6 +13,21 @@ const konamiCode = [
   'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight'
 ];
 const debugSound = new Audio(new URL('../assets/sounds/debug mode enabled.mp3', import.meta.url));
+
+function resizeCanvas() {
+  const bounds = canvasElement.getBoundingClientRect();
+  const scale = Math.max(window.devicePixelRatio || 1, bounds.width / canvas.width, 1);
+  const pixelWidth = Math.round(canvas.width * scale);
+  const pixelHeight = Math.round(canvas.height * scale);
+  if (canvasElement.width !== pixelWidth || canvasElement.height !== pixelHeight) {
+    canvasElement.width = pixelWidth;
+    canvasElement.height = pixelHeight;
+  }
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+}
+
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
 
 // Shared navigation contract: navigate(screenName, optionalData).
 const screens = {
@@ -27,14 +43,15 @@ function navigate(name, data = {}) {
   currentScreen.enter?.(data);
 }
 
-canvas.addEventListener('click', event => {
-  const rect = canvas.getBoundingClientRect();
+canvasElement.addEventListener('click', event => {
+  const rect = canvasElement.getBoundingClientRect();
   const x = (event.clientX - rect.left) * canvas.width / rect.width;
   const y = (event.clientY - rect.top) * canvas.height / rect.height;
   currentScreen?.handleClick?.(x, y);
 });
 
 document.addEventListener('keydown', event => {
+  if (currentScreen?.handleKeyDown?.(event.key)) event.preventDefault();
   if (debugMode) return;
 
   if (event.key === konamiCode[konamiIndex]) {

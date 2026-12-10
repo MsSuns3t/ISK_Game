@@ -353,6 +353,23 @@ export function createGame({ canvas, navigate, isDebugMode = () => false }) {
       area?.action();
     },
 
+    handleKeyDown(key) {
+      if (showExplanation || complete || questionAnswered || showChoices) return false;
+      if (/^\d$/.test(key)) {
+        appendDigit(key);
+        return true;
+      }
+      if (key === 'Backspace') {
+        deleteDigit();
+        return true;
+      }
+      if (key === 'Enter') {
+        checkAnswer();
+        return true;
+      }
+      return false;
+    },
+
     // Maak oude levelgegevens leeg zodra het spel wordt verlaten.
     exit() {
       stopExamSound();
